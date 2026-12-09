@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block content %}
+    <header>
+        <h1>{{ device.name }}</h1>
+        {% comment %} <p>{{ device }}</p> {% endcomment %}
+    </header>
+
+    <main>
+
+        <section>
+            <h2>Device Information</h2>
+
+            <dl>
+                <dt>Name</dt>
+                <dd>{{ device.name }}</dd>
+
+                <dt>Type</dt>
+                <dd>{{ device.device_type }}</dd>
+
+                <dt>Brand</dt>
+                <dd>{{ device.brand }}</dd>
+
+                <dt>Serial Number</dt>
+                <dd>{{ device.serial_number }}</dd>
+
+                <dt>Register ID</dt>
+                <dd>{{ device.register_id }}</dd>
+
+                <dt>Purchase Date</dt>
+                <dd>{{ device.purchase_date|date:"d F Y" }}</dd>
+            </dl>
+        </section>
+
+
+        <section>
+            <h2>Current Owner</h2>
+
+            {% if device and device.owner %}
+                <dl>
+                    <dt>Name</dt>
+                    <dd>
+                        <a href="{% url 'employee_data' device.owner.id %}">
+                            {{ device.owner.name }}
+                        </a>
+
+                    </dd>
+                </dl>
+            {% else %}
+                <p>This device is currently unassigned.</p>
+            {% endif %}
+        </section>
+
+
+        <section>
+            <h2>User Account</h2>
+
+            <dl>
+                <dt>Default Password (Please change it later)</dt>
+                <dd>
+                    {% if device.user_password %}
+                        <code>{{ device.user_password }}</code>
+                    {% else %}
+                        <em>Not set</em>
+                    {% endif %}
+                </dd>
+            </dl>
+        </section>
+
+        <section>
+            <h2>Installed Apps</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Software</th>
+                        <th>Version</th>
+                        <th>File</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for app in device.installed_app.all %}
+                        <tr>
+                            <td>{{ app.name }}</td>
+                            <td>{{ app.version }}</td>
+                            <td>
+                                {% if app.files %}
+                                    <a href="{{ app.files.url }}">
+                                        {{ app.files }}
+                                    </a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="3">No software installed.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>Ownership History</h2>
+
+            {% with ownerships=device.ownership.all %}
+
+                {% if ownerships %}
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Owner</th>
+                                <th>Assigned Date</th>
+                                <th>End Date</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for ownership in ownerships %}
+                                <tr>
+                                    <td>
+                                        {{ ownership.owner.name }}
+                                    </td>
+
+                                    <td>
+                                        {{ ownership.assigned_date|date:"d F Y" }}
+                                    </td>
+
+                                    <td>
+                                        {% if ownership.end_date %}
+                                            {{ ownership.end_date|date:"d F Y" }}
+                                        {% else %}
+                                            <strong>Current</strong>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {{ ownership.notes|default:"-" }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                {% else %}
+
+                    <p>No ownership history.</p>
+
+                {% endif %}
+
+            {% endwith %}
+
+        </section>
+
+    </main>
+{% endblock content %}
