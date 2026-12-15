@@ -30,7 +30,8 @@ class Device(models.Model):
     admin_password = models.CharField(max_length=100, null=True, blank=True)
     qr_code = models.ImageField(upload_to='qr_codes/', null=True, blank=True,editable=False)
     installed_app = models.ManyToManyField('Software',blank=True,null=True)
-    
+    specififation = models.TextField(blank=True,null=True)
+
     @property
     def owner(self):
         print(Ownership.objects.filter(device=self.id).first().owner)

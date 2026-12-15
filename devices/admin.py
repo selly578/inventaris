@@ -12,13 +12,19 @@ from .resource import DeviceResource
 
 @admin.register(Device)
 class DeviceAdmin(ImportExportModelAdmin):
-    list_display = ('register_id','name', 'device_type', 'brand', 'purchase_date', 'serial_number','qrcode')
+    list_display = ('register_id','name', 'device_type', 'brand', 'purchase_date', 'serial_number','qrcode','current_owner')
     search_fields = ('name', 'device_type', 'brand', 'serial_number')
     list_filter = ('device_type', 'brand', 'purchase_date')
     readonly_fields = ('register_id',)
     filter_horizontal = ('installed_app',)
     resource_classes = (DeviceResource,)
-
+    
+    
+    def current_owner(self,obj):
+        if obj:
+            owner: Ownership = Ownership.objects.filter(device=obj.id).first()
+            if owner:
+                return owner.owner.name
     def qrcode(self,obj):
         if obj and obj.qr_code:
             return format_html(
@@ -33,6 +39,7 @@ class OwnershipAdmin(admin.ModelAdmin):
     list_display = ('device', 'owner', 'assigned_date', 'end_date','ownership')
     search_fields = ('device__name', 'owner__name')
     list_filter = ('assigned_date', 'end_date','device')
+    autocomplete_fields = ('owner','device')
 
     def ownership(self,obj: Ownership):
         if obj and obj.device.qr_code:
