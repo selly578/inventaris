@@ -9,6 +9,7 @@ import msal
 import requests
 from .models import Employee
 from .resource import EmployeeResource
+from .sync_user import SyncEmployee
 
 # Register your models here.
 
@@ -27,48 +28,9 @@ class EmployeeAdmin(ImportExportModelAdmin):
         return new_urls + urls
 
     def sync_employee_view(self,request):
-        app = msal.ConfidentialClientApplication(
-            settings.CLIENT_ID,
-            authority=f"https://login.microsoftonline.com/{settings.TENANT_ID}",
-            client_credential=settings.CLIENT_SECRET
-        )
 
-        result = app.acquire_token_for_client(
-            scopes=["https://graph.microsoft.com/.default"]
-        )
-
-        if "access_token" not in result:
-            print("AUTHENTICATION FAILED!")
-            print(result.get("error"))
-            print(result.get("error_description"))
-            raise SystemExit(1)
-
-        print("Authentication successful!")
-
-        # 2. Request Microsoft Graph
-        url = "https://graph.microsoft.com/v1.0/users"
-
-        params = {
-            "$select": (
-                "displayName,mail,userPrincipalName,"
-                "accountEnabled,jobTitle,department,createdDateTime,accountEnabled"
-            ),    
-            "$filter": "accountEnabled eq true and endsWith(userPrincipalName, '@amanibank.id') and userType eq 'Member'",
-            
-        }
-
-        headers = {
-            "Authorization": f"Bearer {result['access_token']}"
-        }
-
-        response = requests.get(
-            url,
-            headers=headers,
-            params=params,
-            timeout=30
-        )
-
-        print("HTTP Status:", response.status_code)
+        sync = SyncEmployee()
+        response = sync.sync()
 
         if response.status_code == 200:
             data = response.json()
