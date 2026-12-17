@@ -13,7 +13,7 @@ from .resource import DeviceResource
 @admin.register(Device)
 class DeviceAdmin(ImportExportModelAdmin):
     list_display = ('register_id','name', 'device_type', 'brand', 'purchase_date', 'serial_number','qrcode','current_owner')
-    search_fields = ('name', 'device_type', 'brand', 'serial_number')
+    search_fields = ('name', 'device_type', 'brand', 'serial_number','register_id')
     list_filter = ('device_type', 'brand', 'purchase_date')
     readonly_fields = ('register_id',)
     filter_horizontal = ('installed_app',)
