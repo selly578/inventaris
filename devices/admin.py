@@ -7,7 +7,7 @@ from .models import Credential
 from .models import CCTVCamera
 from .models import CCTVReport
 from .models import Ownership
-from .resource import DeviceResource
+from .resource import DeviceResource,OwnershipResource
 # Register your models here.
 
 @admin.register(Device)
@@ -35,11 +35,12 @@ class DeviceAdmin(ImportExportModelAdmin):
 
   
 @admin.register(Ownership)
-class OwnershipAdmin(admin.ModelAdmin):
+class OwnershipAdmin(ImportExportModelAdmin):
     list_display = ('device', 'owner', 'assigned_date', 'end_date','ownership')
     search_fields = ('device__name', 'owner__name')
     list_filter = ('assigned_date', 'end_date','device')
     autocomplete_fields = ('owner','device')
+    resource_classes = (OwnershipResource,)
 
     def ownership(self,obj: Ownership):
         if obj and obj.device.qr_code:
